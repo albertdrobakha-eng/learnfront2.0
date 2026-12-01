@@ -2,34 +2,38 @@
 import axios from 'axios';
 import { ref } from 'vue';
 import CharacterCard from '../components/CharacterCard.vue';
-
-let res = await axios.get('https://rickandmortyapi.com/api/character');
+import Pagination from '../components/Pagination.vue';
+let canMakeRequest = ref(true);
 let info = ref({
    next: null,
    prev: null,
    count: 0,
    pages: 0, 
 });
-info.value = res.data.info;
 let characters = ref([]);
-characters.value = res.data.results;
+
+await getCharacters('https://rickandmortyapi.com/api/character');
 
 async function next(){
-    res = await axios.get(info.value.next);
-    characters.value = res.data.results;
-    info.value = res.data.info;
+    await getCharacters(info.value.next);
 }
 async function prev(){
-    res = await axios.get(info.value.prev);
-    characters.value = res.data.results;
-    info.value = res.data.info;
+    await getCharacters(info.value.prev);
 }
+
+async function getCharacters(url) {
+    if(canMakeRequest.value) {
+        let res = await axios.get(url);
+        characters.value = res.data.results;
+        info.value = res.data.info;
+        canMakeRequest.value = false;
+        setTimeout(() => canMakeRequest.value = true, 10_000);
+    }
+}
+
 </script>
 <template>
-    <div class="is-flex is-justify-content-space-between">
-        <button class="button is-primary" @click="prev" :disabled="!info.prev">Prev</button>
-        <button class="button is-primary" @click="next" :disabled="!info.next">Next</button>
-    </div>
+    <Pagination @next="next" @prev="prev" :pages="info.pages"></Pagination>
     <div class="columns is-multiline">
         <div class="column is-3" v-for="character in characters">
             <CharacterCard :character="character"></CharacterCard>
