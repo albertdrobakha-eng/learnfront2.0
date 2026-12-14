@@ -1,6 +1,7 @@
 <script setup>
 import axios from 'axios';
 import { ref } from 'vue';
+import CubeSolutionCard from '../components/CubeSolutionCard.vue';
 
 const scramble = ref("R U R' U' F2 D");
 const course = ref('3x3');
@@ -66,35 +67,6 @@ async function solveCube() {
 
         <div v-if="error" class="notification is-danger is-light" role="alert">{{ error }}</div>
 
-        <article v-if="result" class="card">
-            <header class="card-header">
-                <p class="card-header-title">Lahendus · {{ result.length }} käiku</p>
-            </header>
-            <div class="card-content">
-                <p class="has-text-weight-semibold mb-2">Käikude jada</p>
-                <p class="is-family-monospace is-size-5 mb-4">{{ result.solution || 'Kuubik on juba lahendatud!' }}</p>
-                <p class="mb-4">{{ result.hold }}</p>
-
-                <h2 class="title is-5">Juhised käikude kaupa</h2>
-                <ol>
-                    <li v-for="(move, index) in result.moves" :key="`${move.move}-${index}`" class="mb-2">
-                        <strong>{{ move.move }}</strong> — {{ move.meaning }}
-                    </li>
-                </ol>
-
-                <div v-if="result.learn?.steps?.length" class="mt-5">
-                    <h2 class="title is-5">Algaja juhend</h2>
-                    <div v-for="step in result.learn.steps" :key="step.step" class="box">
-                        <p class="has-text-weight-semibold">{{ step.step }}. {{ step.title }}</p>
-                        <p>{{ step.goal }}</p>
-                        <p v-if="step.algorithm" class="is-family-monospace">{{ step.algorithm }}</p>
-                    </div>
-                </div>
-
-                <a class="button is-link is-light mt-3" :href="result.replayUrl" target="_blank" rel="noopener noreferrer">
-                    Vaata 3D-lahendust
-                </a>
-            </div>
-        </article>
+        <CubeSolutionCard v-if="result" :solution="result" />
     </section>
 </template>
